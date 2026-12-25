@@ -1,0 +1,464 @@
+{
+ "uid": "greenhouse",
+ "title": "Smart Greenhouse Tomat",
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "5s",
+ "timezone": "browser",
+ "time": {
+  "from": "now-30m",
+  "to": "now"
+ },
+ "tags": [],
+ "templating": {
+  "list": []
+ },
+ "annotations": {
+  "list": []
+ },
+ "links": [
+  {
+   "title": "Halaman kontrol",
+   "type": "link",
+   "url": "http://localhost:8000",
+   "targetBlank": true
+  }
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "title": "Kelembapan tanah",
+   "type": "stat",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT tanah FROM telemetry WHERE node='node1' AND $timeFilter",
+     "resultFormat": "time_series",
+     "alias": ""
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "decimals": 1,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "orange",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 40
+       },
+       {
+        "color": "blue",
+        "value": 60
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none"
+   }
+  },
+  {
+   "id": 2,
+   "title": "Pompa",
+   "type": "stat",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "influx"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT nyala FROM pompa WHERE node='node1' AND $timeFilter",
+     "resultFormat": "time_series",
+     "alias": ""
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "",
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "Mati",
+         "color": "gray"
+        },
+        "1": {
+         "text": "Nyala",
+         "color": "blue"
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none"
+   }
+  },
+  {
+   "id": 3,
+   "title": "Node 1",
+   "type": "stat",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "influx"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT online FROM status WHERE node='node1' AND $timeFilter",
+     "resultFormat": "time_series",
+     "alias": ""
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "",
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "Offline",
+         "color": "red"
+        },
+        "1": {
+         "text": "Online",
+         "color": "green"
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none"
+   }
+  },
+  {
+   "id": 4,
+   "title": "Peringatan",
+   "type": "stat",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "influx"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT aktif FROM peringatan WHERE node='node1' AND $timeFilter",
+     "resultFormat": "time_series",
+     "alias": ""
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "",
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "Tidak ada",
+         "color": "green"
+        },
+        "1": {
+         "text": "AKTIF",
+         "color": "red"
+        }
+       }
+      }
+     ],
+     "noValue": "Tidak ada"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none"
+   }
+  },
+  {
+   "id": 5,
+   "title": "Kelembapan tanah (rata-rata per menit)",
+   "type": "timeseries",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 24,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT tanah FROM telemetry WHERE node='node1' AND $timeFilter",
+     "resultFormat": "time_series",
+     "alias": "Tanah"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "min": 0,
+     "max": 100,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "orange",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 40
+       },
+       {
+        "color": "blue",
+        "value": 60
+       }
+      ]
+     },
+     "custom": {
+      "lineWidth": 2,
+      "showPoints": "auto",
+      "spanNulls": true,
+      "thresholdsStyle": {
+       "mode": "line"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 6,
+   "title": "Suhu dan kelembapan udara",
+   "type": "timeseries",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 13,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT suhu FROM telemetry WHERE node='node1' AND $timeFilter",
+     "resultFormat": "time_series",
+     "alias": "Suhu (°C)"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT rh FROM telemetry WHERE node='node1' AND $timeFilter",
+     "resultFormat": "time_series",
+     "alias": "Kelembapan udara (%)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "",
+     "custom": {
+      "lineWidth": 2,
+      "showPoints": "auto",
+      "spanNulls": true
+     }
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 7,
+   "title": "Status pompa (0 = mati, 1 = nyala)",
+   "type": "timeseries",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "influx"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 13,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT nyala FROM pompa WHERE node='node1' AND $timeFilter",
+     "resultFormat": "time_series",
+     "alias": "Pompa"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "",
+     "min": 0,
+     "max": 1,
+     "decimals": 0,
+     "custom": {
+      "lineInterpolation": "stepAfter",
+      "fillOpacity": 30,
+      "lineWidth": 2
+     }
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 8,
+   "title": "Kejadian dan peringatan",
+   "type": "table",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 21,
+    "w": 24,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT pesan FROM event, peringatan WHERE $timeFilter ORDER BY time DESC LIMIT 50",
+     "resultFormat": "table",
+     "alias": ""
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": ""
+    },
+    "overrides": []
+   },
+   "options": {}
+  }
+ ]
+}

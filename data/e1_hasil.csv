@@ -1,0 +1,5 @@
+varian,rata2_switching_per_jam,simpangan_baku,min,maks
+Ambang tunggal,124.8,7.98,115.0,137.0
+Ambang + filter,14.2,3.7,11.0,20.0
+Hysteresis,7.6,1.67,5.0,9.0
+Hysteresis + filter,2.0,0.0,2.0,2.0

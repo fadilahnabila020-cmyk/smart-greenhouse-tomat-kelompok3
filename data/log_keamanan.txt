@@ -1,0 +1,5 @@
+2026-12-25 20:25:57 [LULUS] Uji 1 kredensial tidak sah ditolak | jawaban broker: Bad user name or password
+2026-12-25 20:25:58 [LULUS] Uji 2a node1 publish ke topik node2 ditolak | login: Success, publish: Not authorized
+2026-12-25 20:25:58 [LULUS] Uji 2b node2 mengirim perintah ke node1 ditolak | login: Success, publish: Not authorized
+2026-12-25 20:26:01 Pesan asli direkam: 1798205158655|MODE|AUTO | balasan: {"ctr":1798204993,"cmd":1798205158655,"pompa":0,"mode":"auto","bawah":40.0,"atas":60.0,"terkunci":0}
+2026-12-25 20:26:02 [LULUS] Uji 3 replay ditolak | balasan node: {"ctr":1798204994,"event":"replay_ditolak","cmd":1798205158655}

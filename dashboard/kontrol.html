@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kontrol Greenhouse Tomat</title>
+<style>
+:root{--ink:#1d2b22;--mut:#5d6b61;--line:#d5ddd6;--ok:#23754a;--bad:#b3261e}*{box-sizing:border-box}[hidden]{display:none!important}
+body{font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#f4f6f3;margin:0;padding:24px 16px}main{max-width:820px;margin:auto}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}p{margin:0}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.k{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.g span{display:block;color:var(--mut);font-size:14px}.g b{font-size:24px;font-variant-numeric:tabular-nums}.b{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button{font:inherit;padding:8px 14px;border:1px solid var(--ok);background:#fff;color:var(--ok);border-radius:6px;cursor:pointer}button:hover{background:#e8f2ec}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #8fc3a6;outline-offset:2px}button.on{background:var(--ok);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+input{font:inherit;width:76px;padding:7px;border:1px solid #9aa89e;border-radius:6px}#w{background:#fdecea;border-color:var(--bad);color:var(--bad);font-weight:600}.off{color:var(--bad)}.on2{color:var(--ok)}
+#l{font:14px/1.7 Consolas,monospace;margin:0;padding:0;list-style:none}a{color:var(--ok)}.m{color:var(--mut);font-size:14px}
+</style></head><body><main>
+<div class="top"><div><h1>Smart Greenhouse Tomat</h1><p>Node 1: <b id="node">-</b></p></div><a href="http://localhost:3000/d/greenhouse" target="_blank">Lihat grafik di Grafana</a></div>
+<div class="k" id="w" role="alert" hidden></div>
+<div class="k g"><div><span>Kelembapan tanah</span><b id="tanah">-</b></div><div><span>Pompa</span><b id="pompa">-</b></div><div><span>Suhu udara</span><b id="suhu">-</b></div><div><span>Kelembapan udara</span><b id="rh">-</b></div><div><span>Data terakhir</span><b id="dt">-</b></div></div>
+<div class="k"><h2>Kontrol</h2>
+<div class="b">Mode: <button data-j="MODE" data-n="AUTO" id="ma">Otomatis</button><button data-j="MODE" data-n="MANUAL" id="mm">Manual</button></div>
+<div class="b">Pompa: <button data-j="POMPA" data-n="ON" id="p1">Nyalakan</button><button data-j="POMPA" data-n="OFF" id="p0">Matikan</button><span class="m" id="ket"></span></div>
+<div class="b"><label>Nyala di bawah <input id="lo" type="number" min="0" max="100" value="40"> %</label><label>mati di atas <input id="hi" type="number" min="0" max="100" value="60"> %</label><button id="am">Simpan ambang</button></div>
+<div class="b" id="kunci" hidden>Pompa terkunci oleh failsafe. <button data-j="RESET" data-n="1">Buka kunci</button></div><p class="m" id="info" aria-live="polite"></p></div>
+<div class="k"><h2>Catatan</h2><ul id="l"></ul></div></main>
+<script>
+const $=i=>document.getElementById(i),f=(v,s)=>v==null?"-":Number(v).toFixed(1).replace(".",",")+s;let sentuh=false;
+async function kirim(jenis,nilai){try{const r=await fetch("/perintah",{method:"POST",headers:{"X-Kontrol":"1"},body:JSON.stringify({jenis,nilai})});$("info").textContent=(await r.json()).pesan}catch{$("info").textContent="Gagal mengirim. Cek jendela hitam masih menyala."}muat()}
+document.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>kirim(b.dataset.j,b.dataset.n));$("am").onclick=()=>{sentuh=false;kirim("AMBANG",$("lo").value+","+$("hi").value)};$("lo").oninput=$("hi").oninput=()=>sentuh=true;
+async function muat(){try{const d=await(await fetch("/data")).json();$("node").textContent=d.node;$("node").className=d.node=="online"?"on2":"off";$("tanah").textContent=f(d.tanah,"%");$("suhu").textContent=f(d.suhu," °C");$("rh").textContent=f(d.rh,"%");$("pompa").textContent=d.pompa==null?"-":d.pompa?"Nyala":"Mati";$("dt").textContent=d.data_terakhir||"-";
+$("w").hidden=!d.peringatan;$("w").textContent="Peringatan: "+d.peringatan;$("kunci").hidden=!d.terkunci;$("ma").className=d.mode=="auto"?"on":"";$("mm").className=d.mode=="manual"?"on":"";const m=d.mode=="manual";$("p1").disabled=$("p0").disabled=!m;$("ket").textContent=m?"":"Pilih mode Manual dulu untuk memakai tombol pompa.";
+if(!sentuh&&d.bawah!=null){$("lo").value=d.bawah;$("hi").value=d.atas}$("l").replaceChildren(...d.log.map(t=>{const e=document.createElement("li");e.textContent=t;return e}))}catch{$("node").textContent="dashboard mati";$("node").className="off"}}
+muat();setInterval(muat,2000);
+</script></body></html>
