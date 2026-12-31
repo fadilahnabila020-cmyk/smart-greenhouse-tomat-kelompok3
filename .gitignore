@@ -1,0 +1,5 @@
+alat/rahasia.py
+secrets.h
+*.crt
+*.pcapng
+__pycache__/
