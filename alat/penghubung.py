@@ -1,11 +1,12 @@
 """Penghubung: MQTT -> InfluxDB, peringatan dengan debounce, deteksi offline, dan halaman kontrol (localhost:8000)."""
 import http.server, json, pathlib, threading, time, urllib.parse, urllib.request
+import e2_qos
 from umum import *
 INFLUX, DB = "http://127.0.0.1:8086", "greenhouse"
 BATAS_BAWAH, BATAS_ATAS, DEBOUNCE = 30, 80, 3      # peringatan: 3 data menit berturut-turut
 NODE = "node1"
 S = {"node": "tidak diketahui", "tanah": None, "suhu": None, "rh": None, "pompa": None, "mode": "?", "bawah": None, "atas": None,
-     "terkunci": 0, "peringatan": "", "data_terakhir": None, "log": []}
+     "terkunci": 0, "peringatan": "", "data_terakhir": None, "log": [], "e2": "", "e2_jalan": False}
 terakhir, luar, normal, kunci = {}, 0, 0, threading.RLock()
 def influx(jalur, isi, **q):
     r = urllib.request.Request(f"{INFLUX}/{jalur}?{urllib.parse.urlencode(q)}", data=isi.encode())
@@ -37,10 +38,14 @@ def masuk(m):
     _, _, node, jenis = m.topic.split("/")
     if jenis == "cmd": return
     if jenis == "status":
-        s = m.payload.decode(); simpan("status", node, {"online": int(s == "online")})
+        n, _, s = m.payload.decode().rpartition("|")          # "ctr|online" atau "ctr|offline"
+        if n and int(n) <= terakhir.get((node, jenis), 0): return
+        if n: terakhir[node, jenis] = int(n)
+        simpan("status", node, {"online": int(s == "online")})
         if node == NODE: S["node"] = s
         return catat(f"{node} {s}")
     d = json.loads(m.payload)
+    if d.get("event") == "ping": return                       # pencocokan jam E2, tidak disimpan
     if d["ctr"] <= terakhir.get((node, jenis), 0): return catat(f"Pesan {jenis} ganda/lama ditolak (ctr {d['ctr']})")
     terakhir[node, jenis] = d["ctr"]
     with kunci:
@@ -55,6 +60,12 @@ def masuk(m):
 def aman(m):
     try: masuk(m)
     except Exception as e: catat(f"Pesan tidak terbaca di {m.topic}: {e}")
+def lapor_e2(t):
+    baru = t.split("(")[0] != S["e2"].split("(")[0]; S["e2"] = t
+    if baru: print(time.strftime("%H:%M:%S"), "E2:", t, flush=True)
+def jalan_e2(kondisi):
+    try: e2_qos.jalankan(kondisi, lapor_e2)
+    finally: S["e2_jalan"] = False
 HALAMAN = (pathlib.Path(__file__).resolve().parent.parent/"dashboard"/"kontrol.html")
 SAH = {("MODE", "AUTO"), ("MODE", "MANUAL"), ("POMPA", "ON"), ("POMPA", "OFF"), ("RESET", "1")}
 def main():
@@ -76,7 +87,12 @@ def main():
             else: self.kirim(404, "{}")
         def do_POST(self):
             if self.headers.get("X-Kontrol") != "1": return self.kirim(403, "{}")   # tolak kiriman dari situs lain
-            d = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)))); j, n = d["jenis"], d["nilai"]
+            d = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)))); j, n = d.get("jenis"), d.get("nilai")
+            with kunci:
+                if S["e2_jalan"]: return self.kirim(409, '{"pesan":"Eksperimen 2 sedang berjalan, tunggu sampai selesai"}')
+                if self.path == "/e2" and n in ("normal", "gangguan"):
+                    S["e2_jalan"] = True; threading.Thread(target=jalan_e2, args=(n,), daemon=True).start()
+                    return self.kirim(200, '{"pesan":"Eksperimen 2 dimulai"}')
             if j == "AMBANG":
                 try: lo, hi = map(float, n.split(",")); ok = 0 <= lo < hi <= 100
                 except ValueError: ok = False

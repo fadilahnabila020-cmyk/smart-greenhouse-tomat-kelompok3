@@ -1,13 +1,13 @@
-import pathlib, time, uuid
+import pathlib, threading, time, uuid
 import paho.mqtt.client as mqtt
 from paho.mqtt.enums import CallbackAPIVersion
 import rahasia as R
 DASAR = "greenhouse/tomat"
-_akhir = 0
+_akhir, _kunci = 0, threading.Lock()
 def ctr():
     """Counter perintah: waktu ms, selalu naik."""
     global _akhir
-    _akhir = max(_akhir + 1, int(time.time() * 1000)); return _akhir
+    with _kunci: _akhir = max(_akhir + 1, int(time.time() * 1000)); return _akhir
 def klien(akun, nama):
     c = mqtt.Client(CallbackAPIVersion.VERSION2, client_id=f"{nama}-{uuid.uuid4().hex[:6]}", protocol=mqtt.MQTTv5)
     c.username_pw_set(*akun)

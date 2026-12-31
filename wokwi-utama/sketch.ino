@@ -42,12 +42,15 @@ DHT dht(PIN_DHT, DHT22);
 float ambangBawah = 40, ambangAtas = 60;
 bool modeAuto = true, pompa = false, terkunci = false;
 unsigned long pompaSejak = 0;
+unsigned long relayMs = 0;         // waktu relay terakhir bergerak (untuk latensi E2)
+bool gerak = false;                // relay bergerak karena perintah ini?
 float jendela[N_FILTER]; int nJendela = 0, iJendela = 0;
 float tanahFilter = 0;
 float jmlTanah = 0, jmlSuhu = 0, jmlRh = 0; int nTanah = 0, nDht = 0;
 Rekaman antrean[N_BUFFER]; int kepala = 0, isi = 0;
 uint32_t ctrKirim = 0;             // counter pesan keluar (mulai dari waktu boot)
 unsigned long long ctrCmd = 0;     // counter perintah terakhir yang diterima
+unsigned long long ctrPing = 0;    // counter PING terakhir yang diterima
 unsigned long tSampel = 0, tTelemetri = 0, tCoba = 0, tGanggu = 0;
 bool putusBuatan = false;
 
@@ -73,11 +76,11 @@ float movingAverage(float x) {
 
 // ---------- Pesan keluar ----------
 void kirimState(unsigned long long idCmd) {
-  char b[200];
+  char b[260];
   snprintf(b, sizeof b,
-    "{\"ctr\":%lu,\"cmd\":%llu,\"pompa\":%d,\"mode\":\"%s\",\"bawah\":%.1f,\"atas\":%.1f,\"terkunci\":%d}",
+    "{\"ctr\":%lu,\"cmd\":%llu,\"pompa\":%d,\"mode\":\"%s\",\"bawah\":%.1f,\"atas\":%.1f,\"terkunci\":%d,\"gerak\":%d,\"ms\":%lu}",
     (unsigned long)++ctrKirim, idCmd, pompa, modeAuto ? "auto" : "manual",
-    ambangBawah, ambangAtas, terkunci);
+    ambangBawah, ambangAtas, terkunci, gerak, gerak ? relayMs : millis());
   mqtt.publish(T_STATE, b);
 }
 
@@ -94,6 +97,7 @@ void setPompa(bool nyala) {
   if (nyala == pompa) return;
   pompa = nyala;
   digitalWrite(PIN_RELAY, pompa ? HIGH : LOW);
+  relayMs = millis(); gerak = true;
   if (pompa) pompaSejak = millis();
   Serial.printf("[POMPA] %s (tanah %.1f%%)\n", pompa ? "NYALA" : "MATI", tanahFilter);
 }
@@ -121,8 +125,18 @@ void terimaPerintah(char* topik, byte* isiPesan, unsigned int pjg) {
   char *sisa, jenis[12], nilai[24];
   unsigned long long ctr = strtoull(s, &sisa, 10);
   if (sscanf(sisa, "|%11[^|]|%23s", jenis, nilai) != 2) { kirimEvent("format_salah", 0); return; }
+  if (!strcmp(jenis, "PING")) {                          // mencocokkan jam untuk E2, tidak mengubah apa pun
+    if (ctr <= ctrPing) { kirimEvent("replay_ditolak", ctr); return; }
+    ctrPing = ctr;
+    char b[120];
+    snprintf(b, sizeof b, "{\"ctr\":%lu,\"event\":\"ping\",\"cmd\":%llu,\"ms\":%lu}",
+             (unsigned long)++ctrKirim, ctr, millis());
+    mqtt.publish(T_EVENT, b);
+    return;
+  }
   if (ctr <= ctrCmd) { kirimEvent("replay_ditolak", ctr); return; }
   ctrCmd = ctr;
+  gerak = false;
 
   bool sah = true; float lo, hi;
   if (!strcmp(jenis, "MODE") && !strcmp(nilai, "AUTO")) modeAuto = true;
@@ -189,10 +203,14 @@ void urusJaringan() {
   if (!mqtt.connected() && millis() - tCoba > 3000) {
     tCoba = millis();
     Serial.print("[MQTT] menyambung (TLS)... ");
+    // status juga membawa counter: "ctr|online" dan pesan last will "ctr|offline"
+    char hidup[24], wasiat[24];
+    snprintf(hidup, sizeof hidup, "%lu|online", (unsigned long)++ctrKirim);
+    snprintf(wasiat, sizeof wasiat, "%lu|offline", (unsigned long)++ctrKirim);
     // sesi persisten (cleanSession=false): perintah QoS 1 ditahan broker saat node offline
-    if (mqtt.connect(NODE_ID, MQTT_USER, MQTT_PASS, T_STATUS, 1, true, "offline", false)) {
+    if (mqtt.connect(NODE_ID, MQTT_USER, MQTT_PASS, T_STATUS, 1, true, wasiat, false)) {
       Serial.println("OK");
-      mqtt.publish(T_STATUS, "online", true);
+      mqtt.publish(T_STATUS, hidup, true);
       mqtt.subscribe(T_CMD, 1);
     } else Serial.printf("gagal, rc=%d\n", mqtt.state());
   }
@@ -217,6 +235,7 @@ void setup() {
   while (time(nullptr) < 1700000000) { delay(250); Serial.print("."); }
   ctrKirim = time(nullptr);                              // selalu > sesi sebelumnya
   ctrCmd   = (unsigned long long)time(nullptr) * 1000ULL;// tolak perintah sebelum boot
+  ctrPing  = ctrCmd;
   Serial.printf(" epoch=%lu\n", (unsigned long)ctrKirim);
 
   net.setCACert(CA_CERT);

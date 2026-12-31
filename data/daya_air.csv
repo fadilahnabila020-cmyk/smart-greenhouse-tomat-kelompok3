@@ -1,0 +1,5 @@
+varian,nyala_menit_per_jam,energi_Wh_per_jam,air_liter_per_jam
+Ambang tunggal,8.45,0.141,12.67
+Ambang + filter,8.35,0.139,12.52
+Hysteresis,29.42,0.49,44.13
+Hysteresis + filter,17.65,0.294,26.47
