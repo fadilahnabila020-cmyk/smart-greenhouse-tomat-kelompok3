@@ -16,7 +16,7 @@ Rangkaian di Wokwi:
 | `alat/` | Perintah jarak jauh, uji keamanan, E2, analisis |
 | `dashboard/` | Halaman kontrol dan pengaturan Grafana |
 | `data/` | Data mentah, hasil, dan bukti uji keamanan |
-| `gambar/` | Diagram arsitektur dan rangkaian |
+| `gambar/` | Diagram arsitektur, rangkaian, dan grafik laporan |
 
 ## Topik MQTT (`greenhouse/tomat/<node>/...`)
 | Topik | Arah | QoS | Alasan |
@@ -47,10 +47,11 @@ Rangkaian di Wokwi:
 4. `python alat/perintah.py pantau`
 5. `python alat/uji_keamanan.py`
 6. E1: jalankan `wokwi-e1/`, salin Serial ke `data/e1_mentah.txt`, lalu `python alat/analisis_e1.py`
-7. E2: nyalakan dashboard (langkah 10), buka http://localhost:8000, klik **Uji jaringan normal**. Setelah selesai, geser saklar Gangguan di Wokwi, lalu klik **Uji jaringan terganggu**
+7. E2: nyalakan dashboard (langkah 11), buka http://localhost:8000, klik **Uji jaringan normal**. Setelah selesai, geser saklar Gangguan di Wokwi, lalu klik **Uji jaringan terganggu**
 8. Analisis E2: `python alat/analisis_e2.py`
 9. Perkiraan daya dan air pompa (model matematis): `python alat/hitung_daya.py`, hasilnya di `data/daya_air.csv`
-10. Dashboard (Windows): `python alat/pasang_dashboard.py` sekali saja, lalu `python alat/mulai_dashboard.py`. Kontrol di http://localhost:8000, grafik di http://localhost:3000/d/greenhouse
+10. Grafik di laporan (Gambar 9, 10, dan 11): `python alat/grafik_laporan.py`, hasilnya di `gambar/`
+11. Dashboard (Windows): `python alat/pasang_dashboard.py` sekali saja, lalu `python alat/mulai_dashboard.py`. Kontrol di http://localhost:8000, grafik di http://localhost:3000/d/greenhouse
 
 ## Hasil
 | E1 | Switching per jam (rata-rata 5 ulangan) |
