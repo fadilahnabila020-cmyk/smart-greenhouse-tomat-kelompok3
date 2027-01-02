@@ -18,4 +18,4 @@ Kelompok 3: Nabila Fadilah (2411512012), Faiz Anargya (2411513006)
 - node1: publish `node1/telemetry`, `state`, `event`, `status`; subscribe `node1/cmd`
 - node2: publish `node2/telemetry`
 - operator: subscribe `#`, publish `+/cmd`
-- Semua user: `#` ditolak
+- Semua user: topik `#` (semua topik lainnya) ditolak
