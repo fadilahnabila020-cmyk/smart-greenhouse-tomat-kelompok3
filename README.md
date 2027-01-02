@@ -2,8 +2,7 @@
 Kelompok 3: Nabila Fadilah (2411512012), Faiz Anargya (2411513006)
 
 > [!IMPORTANT]
-> *Video Presentasi & Demo Kelompok 6:* [Tonton di YouTube]
-> https://youtu.be/vjtQWfjxkDc
+> *Video Presentasi & Demo Kelompok 3:* [Tonton di YouTube]https://youtu.be/vjtQWfjxkDc
 
 ## Menjalankan
 1. `pip install -r requirements.txt`
