@@ -1,6 +1,10 @@
 # Smart Greenhouse Otomatis Berbasis MQTT pada Tanaman Tomat
 Kelompok 3: Nabila Fadilah (2411512012), Faiz Anargya (2411513006)
 
+> [!IMPORTANT]
+> *Video Presentasi & Demo Kelompok 6:* [Tonton di YouTube]
+> https://youtu.be/vjtQWfjxkDc
+
 ## Menjalankan
 1. `pip install -r requirements.txt`
 2. Salin `alat/rahasia_contoh.py` ke `alat/rahasia.py`, isi, dan taruh CA EMQX di `alat/emqxsl-ca.crt`
